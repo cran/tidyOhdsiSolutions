@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Console Messaging with handyCli</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Console Messaging with handyCli</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(tidyOhdsiSolutions)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co"># Disable ANSI colour codes so rendered HTML output is clean</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">options</span>(<span class="at">pkg.no_color =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p><code>handyCli</code> is a zero-dependency console messaging system
+built on base R. It provides styled, consistently prefixed messages for
+every severity level, structured output helpers
+(<code>msg_list()</code>, <code>msg_kv()</code>), progress and spinner
+indicators, a timing wrapper, and safe error-handling utilities.</p>
+<p>All functions write to <code>message()</code> (stderr) so they are
+silenceable with <code>suppressMessages()</code> and do not pollute
+<code>stdout()</code> or function return values.</p>
+<hr />
+</div>
+<div id="basic-message-levels" class="section level2">
+<h2>1 Basic message levels</h2>
+<p>Each message type carries a distinct prefix symbol.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">msg_info</span>(<span class="st">&quot;Loading configuration from disk&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; i Loading configuration from disk</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">msg_success</span>(<span class="st">&quot;All 42 concept sets validated&quot;</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; v All 42 concept sets validated</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">msg_warn</span>(<span class="st">&quot;Column &#39;mappedSourceCode&#39; is missing — using NA&quot;</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; ! Column &#39;mappedSourceCode&#39; is missing — using NA</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="fu">msg_danger</span>(<span class="st">&quot;Connection pool exhausted (non-fatal, retrying)&quot;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; x Connection pool exhausted (non-fatal, retrying)</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="fu">msg_process</span>(<span class="st">&quot;Uploading results to the remote schema&quot;</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; -&gt; Uploading results to the remote schema</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="fu">msg_bullet</span>(<span class="st">&quot;concept_id 201826 — Type 2 Diabetes Mellitus&quot;</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; * concept_id 201826 — Type 2 Diabetes Mellitus</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="fu">msg_todo</span>(<span class="st">&quot;Verify descendant flag for hypertension concept set&quot;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; - Verify descendant flag for hypertension concept set</span></span></code></pre></div>
+<hr />
+</div>
+<div id="section-structure-headers-rules-and-blank-lines" class="section level2">
+<h2>2 Section structure: headers, rules, and blank lines</h2>
+<p>Use <code>msg_header()</code> and <code>msg_rule()</code> to visually
+group output in long-running pipelines.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">msg_header</span>(<span class="st">&quot;Step 1: Validate Input&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; --------------------------- Step 1: Validate Input ---------------------------</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">msg_info</span>(<span class="st">&quot;Checking required columns&quot;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; i Checking required columns</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">msg_success</span>(<span class="st">&quot;Validation passed&quot;</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; v Validation passed</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">msg_blank</span>()</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="fu">msg_header</span>(<span class="st">&quot;Step 2: Build Cohort&quot;</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; ---------------------------- Step 2: Build Cohort ----------------------------</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="fu">msg_process</span>(<span class="st">&quot;Assembling concept set expressions&quot;</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; -&gt; Assembling concept set expressions</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="fu">msg_rule</span>()</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="fu">msg_info</span>(<span class="st">&quot;Pipeline complete&quot;</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; i Pipeline complete</span></span></code></pre></div>
+<hr />
+</div>
+<div id="structured-output-lists-and-key-value-tables" class="section level2">
+<h2>3 Structured output: lists and key-value tables</h2>
+<div id="named-list" class="section level3">
+<h3>Named list</h3>
+<p><code>msg_list()</code> is useful for displaying a set of labelled
+items, such as cohort components or domain breakdowns.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>domains <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">Condition   =</span> <span class="st">&quot;201826, 442793&quot;</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">Drug        =</span> <span class="st">&quot;1503297, 40163554&quot;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">Measurement =</span> <span class="st">&quot;3004501&quot;</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">msg_list</span>(domains, <span class="at">header =</span> <span class="st">&quot;Concept set domains&quot;</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; i Concept set domains</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;   &gt; Condition: 201826, 442793</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;   &gt; Drug: 1503297, 40163554</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;   &gt; Measurement: 3004501</span></span></code></pre></div>
+</div>
+<div id="key-value-table" class="section level3">
+<h3>Key-value table</h3>
+<p><code>msg_kv()</code> aligns keys and values into two columns — handy
+for configuration summaries or run metadata.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>run_info <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">Package   =</span> <span class="st">&quot;tidyOhdsiSolutions&quot;</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">Version   =</span> <span class="fu">as.character</span>(<span class="fu">packageVersion</span>(<span class="st">&quot;tidyOhdsiSolutions&quot;</span>)),</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">R_version =</span> <span class="fu">paste0</span>(R.version<span class="sc">$</span>major, <span class="st">&quot;.&quot;</span>, R.version<span class="sc">$</span>minor),</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">Date      =</span> <span class="fu">format</span>(<span class="fu">Sys.Date</span>())</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="fu">msg_kv</span>(run_info)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;   Package    tidyOhdsiSolutions</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;   Version    0.1.0</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;   R_version  4.5.3</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt;   Date       2026-04-08</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="iteration-patterns" class="section level2">
+<h2>4 Iteration patterns</h2>
+<div id="a-logging-inside-a-loop" class="section level3">
+<h3>4a Logging inside a loop</h3>
+<p>Combine <code>msg_header()</code> and message functions to annotate
+each iteration of a processing loop.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>concept_sets <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="at">diabetes     =</span> <span class="fu">c</span>(<span class="dv">201826</span><span class="dt">L</span>, <span class="dv">442793</span><span class="dt">L</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">hypertension =</span> <span class="fu">c</span>(<span class="dv">320128</span><span class="dt">L</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">obesity      =</span> <span class="fu">c</span>(<span class="dv">433736</span><span class="dt">L</span>, <span class="dv">4215968</span><span class="dt">L</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="cf">for</span> (nm <span class="cf">in</span> <span class="fu">names</span>(concept_sets)) {</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="fu">msg_header</span>(nm)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="fu">msg_info</span>(<span class="st">&quot;Concepts: &quot;</span>, <span class="fu">paste</span>(concept_sets[[nm]], <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>))</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="fu">msg_success</span>(<span class="st">&quot;Processed &quot;</span>, <span class="fu">length</span>(concept_sets[[nm]]), <span class="st">&quot; concept(s)&quot;</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  <span class="fu">msg_blank</span>()</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>}</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; ---------------------------------- diabetes ----------------------------------</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; i Concepts: 201826, 442793</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; v Processed 2 concept(s)</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; -------------------------------- hypertension --------------------------------</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; i Concepts: 320128</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; v Processed 1 concept(s)</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; ---------------------------------- obesity -----------------------------------</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; i Concepts: 433736, 4215968</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt; v Processed 2 concept(s)</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="co">#&gt; </span></span></code></pre></div>
+</div>
+<div id="b-safe-iteration-with-msg_try" class="section level3">
+<h3>4b Safe iteration with <code>msg_try()</code></h3>
+<p><code>msg_try()</code> wraps an expression so errors and warnings are
+caught and styled without stopping the loop. The <code>on_error</code>
+argument controls the behaviour: <code>&quot;warn&quot;</code> downgrades errors
+to styled warnings; <code>&quot;ignore&quot;</code> silences them.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>sources <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">schema_a =</span> <span class="fu">list</span>(<span class="at">valid =</span> <span class="cn">TRUE</span>,  <span class="at">rows =</span> <span class="dv">1200</span><span class="dt">L</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">schema_b =</span> <span class="fu">list</span>(<span class="at">valid =</span> <span class="cn">FALSE</span>, <span class="at">rows =</span> <span class="dv">0</span><span class="dt">L</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">schema_c =</span> <span class="fu">list</span>(<span class="at">valid =</span> <span class="cn">TRUE</span>,  <span class="at">rows =</span> <span class="dv">850</span><span class="dt">L</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">&quot;list&quot;</span>, <span class="fu">length</span>(sources))</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="fu">names</span>(results) <span class="ot">&lt;-</span> <span class="fu">names</span>(sources)</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="cf">for</span> (nm <span class="cf">in</span> <span class="fu">names</span>(sources)) {</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>  results[[nm]] <span class="ot">&lt;-</span> <span class="fu">msg_try</span>(</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>    <span class="at">on_error =</span> <span class="st">&quot;warn&quot;</span>,</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>    <span class="at">expr =</span> {</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>      src <span class="ot">&lt;-</span> sources[[nm]]</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>      <span class="cf">if</span> (<span class="sc">!</span>src<span class="sc">$</span>valid) <span class="fu">stop</span>(<span class="st">&quot;Schema &#39;&quot;</span>, nm, <span class="st">&quot;&#39; failed validation&quot;</span>)</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>      <span class="fu">msg_success</span>(nm, <span class="st">&quot;: &quot;</span>, src<span class="sc">$</span>rows, <span class="st">&quot; rows loaded&quot;</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>      src<span class="sc">$</span>rows</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>    }</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>  )</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>}</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; v schema_a: 1200 rows loaded</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt; ! Schema &#39;schema_b&#39; failed validation</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt; v schema_c: 850 rows loaded</span></span></code></pre></div>
+</div>
+<div id="c-verbose-mode-conditional-logging-inside-helpers" class="section level3">
+<h3>4c Verbose mode — conditional logging inside helpers</h3>
+<p><code>msg_verbose()</code> only emits output when
+<code>getOption(&quot;pkg.verbose&quot;)</code> is <code>TRUE</code> (or the
+<code>verbose</code> argument is set explicitly). This lets callers opt
+in/out without modifying the function body.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>process_file <span class="ot">&lt;-</span> <span class="cf">function</span>(path, <span class="at">verbose =</span> <span class="cn">TRUE</span>) {</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="fu">msg_verbose</span>(<span class="st">&quot;Opening: &quot;</span>, path, <span class="at">verbose =</span> verbose)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="co"># ... processing ...</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="fu">msg_verbose</span>(<span class="st">&quot;Done:    &quot;</span>, path, <span class="at">verbose =</span> verbose)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="fu">invisible</span>(path)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>}</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co"># Verbose on (default)</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="fu">process_file</span>(<span class="st">&quot;data/concepts.csv&quot;</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; i Opening: data/concepts.csv</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; i Done:    data/concepts.csv</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co"># Verbose off</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="fu">process_file</span>(<span class="st">&quot;data/concepts.csv&quot;</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="timing-expressions-with-msg_timed" class="section level2">
+<h2>5 Timing expressions with <code>msg_timed()</code></h2>
+<p><code>msg_timed()</code> evaluates an expression, prints a labelled
+elapsed-time message, and returns the result invisibly. It is composable
+— the timed block can be any R expression, including a whole
+pipeline.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">msg_timed</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="at">expr  =</span> <span class="fu">Sys.sleep</span>(<span class="fl">0.05</span>),</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">msg   =</span> <span class="st">&quot;Sleeping&quot;</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; i Sleeping: 0.08s</span></span></code></pre></div>
+<div id="timing-an-iteration" class="section level3">
+<h3>Timing an iteration</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>concept_ids <span class="ot">&lt;-</span> <span class="fu">as.list</span>(<span class="fu">c</span>(<span class="dv">201826</span><span class="dt">L</span>, <span class="dv">442793</span><span class="dt">L</span>, <span class="dv">320128</span><span class="dt">L</span>, <span class="dv">433736</span><span class="dt">L</span>))</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>processed <span class="ot">&lt;-</span> <span class="fu">msg_timed</span>(</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">msg  =</span> <span class="st">&quot;Total batch time&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="at">expr =</span> <span class="fu">lapply</span>(concept_ids, <span class="cf">function</span>(id) {</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>    <span class="fu">msg_info</span>(<span class="st">&quot;Processing concept_id &quot;</span>, id)</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>    id <span class="sc">*</span> <span class="dv">2</span><span class="dt">L</span>           <span class="co"># stand-in for real work</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  })</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>)</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt; i Processing concept_id 201826</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; i Processing concept_id 442793</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; i Processing concept_id 320128</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; i Processing concept_id 433736</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co">#&gt; i Total batch time: 0.00s</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="error-and-warning-handling" class="section level2">
+<h2>6 Error and warning handling</h2>
+<div id="raising-styled-errors-with-msg_abort" class="section level3">
+<h3>Raising styled errors with <code>msg_abort()</code></h3>
+<p><code>msg_abort()</code> throws a proper R error condition so it
+integrates with <code>tryCatch()</code> and
+<code>withCallingHandlers()</code> like any other error.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>validate_schema <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.data.frame</span>(x)) {</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>    <span class="fu">msg_abort</span>(<span class="st">&quot;Expected a data.frame, got: &quot;</span>, <span class="fu">class</span>(x)[<span class="dv">1</span>])</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  }</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="fu">invisible</span>(x)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>}</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co"># Catch the error and show its message</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="fu">tryCatch</span>(</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>  <span class="fu">validate_schema</span>(<span class="st">&quot;not a data frame&quot;</span>),</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>  <span class="at">error =</span> <span class="cf">function</span>(e) <span class="fu">msg_danger</span>(<span class="st">&quot;Caught: &quot;</span>, <span class="fu">conditionMessage</span>(e))</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>)</span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#&gt; x Caught: x Expected a data.frame, got: character</span></span></code></pre></div>
+</div>
+<div id="raising-styled-warnings-with-msg_warning" class="section level3">
+<h3>Raising styled warnings with <code>msg_warning()</code></h3>
+<p><code>msg_warning()</code> emits a proper R warning while also
+printing a styled console message.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">withCallingHandlers</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  {</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>    <span class="fu">msg_warning</span>(<span class="st">&quot;Deprecated argument &#39;schema&#39; — use &#39;cdm_schema&#39; instead&quot;</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>    <span class="fu">msg_info</span>(<span class="st">&quot;Continuing with default&quot;</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  },</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>  <span class="at">warning =</span> <span class="cf">function</span>(w) {</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>    <span class="co"># Muffle so it does not print twice</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>    <span class="fu">invokeRestart</span>(<span class="st">&quot;muffleWarning&quot;</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>  }</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>)</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; i Continuing with default</span></span></code></pre></div>
+</div>
+<div id="msg_try-on_error-modes" class="section level3">
+<h3><code>msg_try()</code> on_error modes</h3>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># &quot;warn&quot;    — downgrade error to a styled warning</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">msg_try</span>(<span class="fu">stop</span>(<span class="st">&quot;something went wrong&quot;</span>), <span class="at">on_error =</span> <span class="st">&quot;warn&quot;</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; ! something went wrong</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co"># &quot;message&quot; — emit as a styled danger message, no stop</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="fu">msg_try</span>(<span class="fu">stop</span>(<span class="st">&quot;non-critical failure&quot;</span>), <span class="at">on_error =</span> <span class="st">&quot;message&quot;</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; x non-critical failure</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co"># &quot;ignore&quot;  — silently swallow the error</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="fu">msg_try</span>(<span class="fu">stop</span>(<span class="st">&quot;ignored error&quot;</span>),        <span class="at">on_error =</span> <span class="st">&quot;ignore&quot;</span>)</span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="fu">msg_info</span>(<span class="st">&quot;Execution continued after all three&quot;</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt; i Execution continued after all three</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="debug-messages" class="section level2">
+<h2>7 Debug messages</h2>
+<p><code>msg_debug()</code> is a no-op unless
+<code>options(pkg.debug = TRUE)</code> is set, making it safe to leave
+in production code.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># Default: pkg.debug = FALSE, so nothing is printed</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">msg_debug</span>(<span class="st">&quot;SQL query: SELECT * FROM concept WHERE ...&quot;</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="fu">msg_info</span>(<span class="st">&quot;(no debug output above — pkg.debug is FALSE)&quot;</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; i (no debug output above — pkg.debug is FALSE)</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">options</span>(<span class="at">pkg.debug =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">msg_debug</span>(<span class="st">&quot;SQL query: SELECT * FROM concept WHERE ...&quot;</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; [DEBUG] SQL query: SELECT * FROM concept WHERE ...</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="fu">options</span>(<span class="at">pkg.debug =</span> <span class="cn">FALSE</span>)   <span class="co"># reset</span></span></code></pre></div>
+<hr />
+</div>
+<div id="progress-bar-interactive-sessions" class="section level2">
+<h2>8 Progress bar (interactive sessions)</h2>
+<p><code>msg_progress()</code> is designed for interactive terminal use.
+In rendered documents the <code>\r</code> cursor updates do not display,
+so the code below is shown but not evaluated.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>files <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;file_&quot;</span>, <span class="fu">seq_len</span>(<span class="dv">8</span>), <span class="st">&quot;.csv&quot;</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>pb    <span class="ot">&lt;-</span> <span class="fu">msg_progress</span>(<span class="fu">length</span>(files), <span class="at">prefix =</span> <span class="st">&quot;Loading&quot;</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="cf">for</span> (f <span class="cf">in</span> files) {</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  <span class="fu">Sys.sleep</span>(<span class="fl">0.1</span>)   <span class="co"># simulated I/O</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>  pb<span class="sc">$</span><span class="fu">tick</span>()</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>}</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>pb<span class="sc">$</span><span class="fu">done</span>(<span class="st">&quot;All files loaded&quot;</span>)</span></code></pre></div>
+<hr />
+</div>
+<div id="spinner-interactive-sessions" class="section level2">
+<h2>9 Spinner (interactive sessions)</h2>
+<p>Similarly, the animated spinner is for interactive use only.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>sp <span class="ot">&lt;-</span> <span class="fu">msg_spinner</span>(<span class="st">&quot;Querying vocabulary server&quot;</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="dv">30</span>)) {</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="fu">Sys.sleep</span>(<span class="fl">0.05</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  sp<span class="sc">$</span><span class="fu">spin</span>()</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>}</span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>sp<span class="sc">$</span><span class="fu">done</span>(<span class="st">&quot;Query complete&quot;</span>)</span></code></pre></div>
+<hr />
+</div>
+<div id="putting-it-all-together-annotated-pipeline" class="section level2">
+<h2>10 Putting it all together — annotated pipeline</h2>
+<p>The example below combines several <code>handyCli</code> helpers to
+produce readable console output for a multi-step pipeline.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>run_pipeline <span class="ot">&lt;-</span> <span class="cf">function</span>(concept_sets, <span class="at">verbose =</span> <span class="cn">TRUE</span>) {</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="fu">msg_header</span>(<span class="st">&quot;tidyOhdsiSolutions Pipeline&quot;</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="fu">msg_kv</span>(<span class="fu">list</span>(</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>    <span class="at">Steps       =</span> <span class="fu">as.character</span>(<span class="fu">length</span>(concept_sets)),</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>    <span class="at">Verbose     =</span> <span class="fu">as.character</span>(verbose)</span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>  ))</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="fu">msg_blank</span>()</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>  results <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">&quot;list&quot;</span>, <span class="fu">length</span>(concept_sets))</span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>  <span class="fu">names</span>(results) <span class="ot">&lt;-</span> <span class="fu">names</span>(concept_sets)</span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>  <span class="cf">for</span> (nm <span class="cf">in</span> <span class="fu">names</span>(concept_sets)) {</span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a>    <span class="fu">msg_process</span>(<span class="st">&quot;Processing: &quot;</span>, nm)</span>
+<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a></span>
+<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a>    results[[nm]] <span class="ot">&lt;-</span> <span class="fu">msg_try</span>(<span class="at">on_error =</span> <span class="st">&quot;warn&quot;</span>, <span class="at">expr =</span> {</span>
+<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a>      ids <span class="ot">&lt;-</span> concept_sets[[nm]]</span>
+<span id="cb18-18"><a href="#cb18-18" tabindex="-1"></a>      <span class="cf">if</span> (<span class="fu">length</span>(ids) <span class="sc">==</span> <span class="dv">0</span><span class="dt">L</span>) <span class="fu">stop</span>(<span class="st">&quot;&#39;&quot;</span>, nm, <span class="st">&quot;&#39; has no concept IDs&quot;</span>)</span>
+<span id="cb18-19"><a href="#cb18-19" tabindex="-1"></a>      <span class="fu">msg_verbose</span>(<span class="st">&quot;  concept IDs: &quot;</span>, <span class="fu">paste</span>(ids, <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>),</span>
+<span id="cb18-20"><a href="#cb18-20" tabindex="-1"></a>                  <span class="at">verbose =</span> verbose)</span>
+<span id="cb18-21"><a href="#cb18-21" tabindex="-1"></a>      ids</span>
+<span id="cb18-22"><a href="#cb18-22" tabindex="-1"></a>    })</span>
+<span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a>  }</span>
+<span id="cb18-24"><a href="#cb18-24" tabindex="-1"></a></span>
+<span id="cb18-25"><a href="#cb18-25" tabindex="-1"></a>  <span class="fu">msg_blank</span>()</span>
+<span id="cb18-26"><a href="#cb18-26" tabindex="-1"></a>  <span class="fu">msg_rule</span>()</span>
+<span id="cb18-27"><a href="#cb18-27" tabindex="-1"></a></span>
+<span id="cb18-28"><a href="#cb18-28" tabindex="-1"></a>  succeeded <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">vapply</span>(results, is.null, <span class="fu">logical</span>(<span class="dv">1</span><span class="dt">L</span>)))</span>
+<span id="cb18-29"><a href="#cb18-29" tabindex="-1"></a>  <span class="fu">msg_success</span>(succeeded, <span class="st">&quot; / &quot;</span>, <span class="fu">length</span>(concept_sets), <span class="st">&quot; concept sets processed&quot;</span>)</span>
+<span id="cb18-30"><a href="#cb18-30" tabindex="-1"></a></span>
+<span id="cb18-31"><a href="#cb18-31" tabindex="-1"></a>  <span class="fu">invisible</span>(results)</span>
+<span id="cb18-32"><a href="#cb18-32" tabindex="-1"></a>}</span>
+<span id="cb18-33"><a href="#cb18-33" tabindex="-1"></a></span>
+<span id="cb18-34"><a href="#cb18-34" tabindex="-1"></a>concept_sets <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb18-35"><a href="#cb18-35" tabindex="-1"></a>  <span class="at">diabetes     =</span> <span class="fu">c</span>(<span class="dv">201826</span><span class="dt">L</span>, <span class="dv">442793</span><span class="dt">L</span>),</span>
+<span id="cb18-36"><a href="#cb18-36" tabindex="-1"></a>  <span class="at">hypertension =</span> <span class="fu">c</span>(<span class="dv">320128</span><span class="dt">L</span>),</span>
+<span id="cb18-37"><a href="#cb18-37" tabindex="-1"></a>  <span class="at">empty_set    =</span> <span class="fu">integer</span>(<span class="dv">0</span>)      <span class="co"># will trigger a warning</span></span>
+<span id="cb18-38"><a href="#cb18-38" tabindex="-1"></a>)</span>
+<span id="cb18-39"><a href="#cb18-39" tabindex="-1"></a></span>
+<span id="cb18-40"><a href="#cb18-40" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">run_pipeline</span>(concept_sets, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb18-41"><a href="#cb18-41" tabindex="-1"></a><span class="co">#&gt; ------------------------ tidyOhdsiSolutions Pipeline -------------------------</span></span>
+<span id="cb18-42"><a href="#cb18-42" tabindex="-1"></a><span class="co">#&gt;   Steps    3</span></span>
+<span id="cb18-43"><a href="#cb18-43" tabindex="-1"></a><span class="co">#&gt;   Verbose  TRUE</span></span>
+<span id="cb18-44"><a href="#cb18-44" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb18-45"><a href="#cb18-45" tabindex="-1"></a><span class="co">#&gt; -&gt; Processing: diabetes</span></span>
+<span id="cb18-46"><a href="#cb18-46" tabindex="-1"></a><span class="co">#&gt; i   concept IDs: 201826, 442793</span></span>
+<span id="cb18-47"><a href="#cb18-47" tabindex="-1"></a><span class="co">#&gt; -&gt; Processing: hypertension</span></span>
+<span id="cb18-48"><a href="#cb18-48" tabindex="-1"></a><span class="co">#&gt; i   concept IDs: 320128</span></span>
+<span id="cb18-49"><a href="#cb18-49" tabindex="-1"></a><span class="co">#&gt; -&gt; Processing: empty_set</span></span>
+<span id="cb18-50"><a href="#cb18-50" tabindex="-1"></a><span class="co">#&gt; ! &#39;empty_set&#39; has no concept IDs</span></span>
+<span id="cb18-51"><a href="#cb18-51" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb18-52"><a href="#cb18-52" tabindex="-1"></a><span class="co">#&gt; --------------------------------------------------------------------------------</span></span>
+<span id="cb18-53"><a href="#cb18-53" tabindex="-1"></a><span class="co">#&gt; v 2 / 3 concept sets processed</span></span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
